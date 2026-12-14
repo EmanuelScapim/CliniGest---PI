@@ -14,6 +14,10 @@
   box-sizing: border-box;
 }
 
+.container :global(.title-header) {
+  padding-bottom: 1.5rem;
+}
+
 .actionButton {
   display: flex;
   align-items: center;
@@ -23,6 +27,11 @@
   border: 1px solid var(--buttonBorderColor);
   background-color: var(--buttonColor);
   cursor: pointer;
+}
+
+.actionIcon {
+  flex-shrink: 0;
+  font-size: 1.25rem;
 }
 
 .salvar {
@@ -70,6 +79,12 @@
 
 .container label {
   font-weight: bold;
+}
+
+.container label:has(+ input[required])::after,
+.numcomplLabel::after {
+  content: " *";
+  color: #e53935;
 }
 
 .inputField {
@@ -138,12 +153,26 @@
 /* ===== NUMERO / COMPLEMENTO ===== */
 .numcompl {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 0;
+}
+
+.numcomplLabel {
+  margin: 0;
+}
+
+.numcomplFields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
   gap: 0.5rem;
 }
 
 /* ===== MOBILE ===== */
 @media (max-width: 576px) {
+  .container :global(.title-header) {
+    padding-bottom: 1.3rem;
+  }
+
   .cardContent {
     flex-direction: column;
   }

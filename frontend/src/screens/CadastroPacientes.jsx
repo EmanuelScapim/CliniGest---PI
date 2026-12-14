@@ -6,6 +6,7 @@ import Input from '../components/inputs/Input';
 import MiniButtonType1 from '../components/buttons/MiniButtonType1';
 import MiniButtonType2 from '../components/buttons/MiniButtonType2';
 import { salvarPaciente } from '../data/pacientes';
+import { BiPlus, BiSave, BiX } from 'react-icons/bi';
 
 // import saveIcon from '../img/Save.svg';
 // import vectorIcon from '../img/Vector.svg';
@@ -180,7 +181,7 @@ export default function CadastroPaciente() {
               type="submit"
               className={`${styles.actionButton} ${styles.salvar}`}
             >
-              <img src={""} alt="" />
+              <BiSave className={styles.actionIcon} aria-hidden="true" />
               {pacienteEmEdicao ? 'Salvar alterações' : 'Salvar'}
             </MiniButtonType1>
             <MiniButtonType2
@@ -188,7 +189,7 @@ export default function CadastroPaciente() {
               className={`${styles.actionButton} ${styles.cancelar}`}
               onClick={handleCancel}
             >
-              <img src={""} alt="" />
+              <BiX className={styles.actionIcon} aria-hidden="true" />
               <p>Cancelar</p>
             </MiniButtonType2>
           </div>
@@ -232,7 +233,7 @@ export default function CadastroPaciente() {
                   className={styles.actionButton}
                   onClick={() => photoInputRef.current?.click()}
                 >
-                  <img src={""} alt="" />
+                  <BiPlus className={styles.actionIcon} aria-hidden="true" />
                   {selectedPhotoName || 'Adicionar foto (opcional)'}
                 </MiniButtonType2>
               </div>
@@ -350,29 +351,27 @@ export default function CadastroPaciente() {
               </div>
 
               <div className={styles.numcompl}>
-                <div>
+                <label htmlFor="num" className={styles.numcomplLabel}>
+                  Número / Complemento:
+                </label>
+                <div className={styles.numcomplFields}>
                   <Input
                     type="number"
                     name="num"
                     id="num"
                     defaultValue={numeroSalvo}
                     placeholder="Número"
-                    label="Número:"
                     wrapperClassName={styles.inputField}
-                    labelStyle={{ margin: 0 }}
+                  />
+                  <Input
+                    type="text"
+                    name="compl"
+                    id="compl"
+                    defaultValue={complementoSalvo}
+                    placeholder="Bloco / Apto. / Unidade"
+                    wrapperClassName={styles.inputField}
                   />
                 </div>
-
-                <Input
-                  type="text"
-                  name="compl"
-                  id="compl"
-                  defaultValue={complementoSalvo}
-                  placeholder="Bloco / Apto. / Unidade"
-                  label="Complemento:"
-                  wrapperClassName={styles.inputField}
-                  labelStyle={{ margin: 0 }}
-                />
               </div>
             </div>
 
