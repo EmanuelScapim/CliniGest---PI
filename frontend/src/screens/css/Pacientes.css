@@ -132,7 +132,54 @@ a{
 /* BOTOES DO HEADER DE TÍTULO - BARRA DE PESQUISA */
 #searchbar-group {
   display: flex;
+  position: relative;
   gap: 0.5rem;
+}
+
+.patient-filter-panel {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 0.85rem;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid #dfdfdf;
+  border-radius: 0.75rem;
+  background-color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  text-align: left;
+}
+
+.patient-filter-panel > label,
+.patient-filter-date-range label {
+  display: grid;
+  gap: 0.35rem;
+  color: #454545;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.patient-filter-panel input,
+.patient-filter-panel select {
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #a2a2a2;
+  border-radius: 0.45rem;
+  background-color: #fff;
+  color: #454545;
+  font-size: 0.85rem;
+}
+
+.patient-filter-date-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.patient-filter-clear {
+  justify-self: end;
 }
 
 /* #searchbar {
@@ -146,6 +193,17 @@ a{
 /* MAIN - CARDS */
 
 /* CARDS DE PACIENTES */
+
+.patient-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.patient-list-message {
+  padding: 1rem 0;
+  color: #797979;
+}
 
 .card {
   display: flex;
@@ -207,6 +265,7 @@ a{
       gap: 0.5rem;
     }
   }
+
 }
 
 /* celular 576px */
@@ -227,12 +286,14 @@ a{
     .profissional {
       display: none;
     }
+
     .nome-group {
       flex: 1;
     }
     padding: 1rem;
     border-radius: 1rem;
   }
+
   #desktop-actions {
     display: none;
   }

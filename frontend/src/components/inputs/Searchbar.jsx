@@ -1,7 +1,7 @@
 import { BiSearch } from 'react-icons/bi';
 import css from './Searchbar.module.css';
 
-export default function Searchbar({ id, className }) {
+export default function Searchbar({ id, className, value, onChange }) {
     const styles = {
         style: {
             width: '100%',
@@ -22,6 +22,8 @@ export default function Searchbar({ id, className }) {
                 placeholder="Buscar pacientes..."
                 id={id}
                 aria-label="Buscar pacientes"
+                value={value}
+                onChange={onChange}
                 style={styles.style}
                 className={className}
             />

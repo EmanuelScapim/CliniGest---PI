@@ -1,4 +1,17 @@
-export default function Input({ type, id, name, placeholder, label, className }) {
+export default function Input({
+    type,
+    id,
+    name,
+    placeholder,
+    label,
+    className,
+    wrapperClassName,
+    wrapperStyle,
+    labelStyle,
+    inputRef,
+    required = true,
+    ...inputProps
+}) {
     const styles = {
         label: {
             display: 'block',
@@ -8,15 +21,21 @@ export default function Input({ type, id, name, placeholder, label, className })
         }
     };
     return (
-        <div>
-            <label htmlFor={name} style={styles.label}>{label}</label>
+        <div className={wrapperClassName} style={wrapperStyle}>
+            {label && (
+                <label htmlFor={id || name} style={{ ...styles.label, ...labelStyle }}>
+                    {label}
+                </label>
+            )}
             <input
                 type={type}
                 id={id}
                 name={name}
                 placeholder={placeholder}
-                required
+                required={required}
                 className={className}
+                ref={inputRef}
+                {...inputProps}
             />
         </div>
     )
