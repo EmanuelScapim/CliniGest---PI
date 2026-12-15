@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './css/Pacientes.css';
 import './css/General.css'
@@ -73,7 +73,10 @@ export default function Inicio() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [sortField, setSortField] = useState('nome');
   const [sortOrder, setSortOrder] = useState('asc');
+  const [sortMenuLocation, setSortMenuLocation] = useState(null);
+  const sortMenuRef = useRef(null);
   const [filters, setFilters] = useState({
     name: '',
     dentist: '',
@@ -92,6 +95,21 @@ export default function Inicio() {
     }
   });
   const { pacientes, loadError } = patientState;
+  useEffect(() => {
+    if (!sortMenuLocation) {
+      return undefined;
+    }
+
+    const closeOnOutsideClick = (event) => {
+      if (!sortMenuRef.current?.contains(event.target)) {
+        setSortMenuLocation(null);
+      }
+    };
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
+  }, [sortMenuLocation]);
+
   const pacientesExibidos = [
     ...new Map(
       [...pacientesDemonstracao, ...pacientes].map((paciente) => [paciente.id, paciente])
@@ -132,15 +150,49 @@ export default function Inicio() {
       && (!filters.birthDateTo || dataNascimento <= filters.birthDateTo);
   });
   const pacientesOrdenados = [...pacientesFiltrados].sort((pacienteA, pacienteB) => {
-    const comparacao = (pacienteA.nome || '').localeCompare(
-      pacienteB.nome || '',
-      'pt-BR',
-      { sensitivity: 'base' }
-    );
+    let comparacao;
+
+    if (sortField === 'id') {
+      comparacao = String(pacienteA.id || '').localeCompare(
+        String(pacienteB.id || ''),
+        'pt-BR',
+        { numeric: true }
+      );
+    } else if (sortField === 'nascimento' || sortField === 'criacao') {
+      const campoData = sortField === 'nascimento' ? 'nascimento' : 'createdAt';
+      const dataA = Date.parse(pacienteA[campoData] || '');
+      const dataB = Date.parse(pacienteB[campoData] || '');
+      const dataAValida = Number.isFinite(dataA);
+      const dataBValida = Number.isFinite(dataB);
+
+      if (dataAValida !== dataBValida) {
+        return dataAValida ? -1 : 1;
+      }
+
+      comparacao = dataAValida ? dataA - dataB : 0;
+    } else {
+      comparacao = (pacienteA.nome || '').localeCompare(
+        pacienteB.nome || '',
+        'pt-BR',
+        { sensitivity: 'base' }
+      );
+    }
 
     return sortOrder === 'asc' ? comparacao : -comparacao;
   });
   const navigate = useNavigate();
+  const criteriosOrdenacao = [
+    { value: 'nome', label: 'Ordem alfabética' },
+    { value: 'id', label: 'ID' },
+    { value: 'nascimento', label: 'Data de nascimento' },
+    { value: 'criacao', label: 'Data de criação' },
+  ];
+  const rotulosDirecao = {
+    nome: ['A-Z', 'Z-A'],
+    id: ['Menor para o maior', 'Maior para o menor'],
+    nascimento: ['Mais antigo para mais recente', 'Mais recente para mais antigo'],
+    criacao: ['Mais antiga para mais recente', 'Mais recente para mais antiga'],
+  };
 
   const updateFilter = (name, value) => {
     setFilters((currentFilters) => ({ ...currentFilters, [name]: value }));
@@ -164,18 +216,75 @@ export default function Inicio() {
       <MiniBtnType2 type="button" className="mobile-sidebar-button">
         <BiTrash className="icon" />Excluir
       </MiniBtnType2>
-      <MiniBtnType2
-        type="button"
-        className="mobile-sidebar-button"
-        aria-label={`Ordenar pacientes por nome ${sortOrder === 'asc' ? 'de Z a A' : 'de A a Z'}`}
-        aria-pressed="true"
-        onClick={() => setSortOrder((currentOrder) => currentOrder === 'asc' ? 'desc' : 'asc')}
-      >
-        <LuChevronsDownUp className="icon" />
-        Ordenar por nome ({sortOrder === 'asc' ? 'A-Z' : 'Z-A'})
-      </MiniBtnType2>
     </>
   );
+  const renderSortControl = (location) => {
+    const menuId = `patient-sort-menu-${location}`;
+    const isOpen = sortMenuLocation === location;
+
+    return (
+      <div
+        className="patient-sort-wrapper"
+        ref={isOpen ? sortMenuRef : null}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            setSortMenuLocation(null);
+          }
+        }}
+      >
+        <MiniBtnType2
+          type="button"
+          className="mobile-sidebar-button"
+          aria-label="Abrir opções de ordenação"
+          aria-expanded={isOpen}
+          aria-controls={menuId}
+          onClick={() => setSortMenuLocation(isOpen ? null : location)}
+        >
+          <LuChevronsDownUp className="icon" />
+          Ordenar
+        </MiniBtnType2>
+        {isOpen && (
+          <div
+            id={menuId}
+            className="patient-sort-menu"
+            role="dialog"
+            aria-label="Opções de ordenação"
+          >
+            <fieldset>
+              <legend>Ordenar por</legend>
+              {criteriosOrdenacao.map(({ value, label }) => (
+                <label className="patient-sort-option" key={value}>
+                  <input
+                    type="radio"
+                    name={`sort-field-${location}`}
+                    value={value}
+                    checked={sortField === value}
+                    onChange={() => setSortField(value)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend>Direção</legend>
+              {['asc', 'desc'].map((order, index) => (
+                <label className="patient-sort-option" key={order}>
+                  <input
+                    type="radio"
+                    name={`sort-order-${location}`}
+                    value={order}
+                    checked={sortOrder === order}
+                    onChange={() => setSortOrder(order)}
+                  />
+                  {rotulosDirecao[sortField][index]}
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <main>
@@ -264,6 +373,7 @@ export default function Inicio() {
             </div>
 
             <div id="desktop-actions">
+              {renderSortControl('desktop')}
               {mobileActionButtons}
             </div>
 
@@ -308,6 +418,7 @@ export default function Inicio() {
                 </div>
                 <div id="mobile-action-menu" className="mobile-action-menu">
                   {mobileActionButtons}
+                  {renderSortControl('mobile')}
                 </div>
               </aside>
             </div>

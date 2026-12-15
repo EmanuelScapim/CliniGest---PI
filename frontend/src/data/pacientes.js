@@ -55,6 +55,7 @@ export function salvarPaciente(dadosPaciente, idPaciente) {
   const paciente = {
     id: String(proximoId).padStart(4, '0'),
     ...dadosPaciente,
+    createdAt: new Date().toISOString(),
   };
 
   window.localStorage.setItem(
