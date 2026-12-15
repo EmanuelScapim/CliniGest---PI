@@ -220,45 +220,45 @@ export default function Inicio() {
           <LuChevronsDownUp className="icon" />
           Ordenar
         </MiniBtnType2>
-        {isOpen && (
-          <div
-            id={menuId}
-            className="patient-sort-menu"
-            role="dialog"
-            aria-label="Opções de ordenação"
-          >
-            <fieldset>
-              <legend>Ordenar por</legend>
-              {criteriosOrdenacao.map(({ value, label }) => (
-                <label className="patient-sort-option" key={value}>
-                  <input
-                    type="radio"
-                    name={`sort-field-${location}`}
-                    value={value}
-                    checked={sortField === value}
-                    onChange={() => setSortField(value)}
-                  />
-                  {label}
-                </label>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend>Direção</legend>
-              {['asc', 'desc'].map((order, index) => (
-                <label className="patient-sort-option" key={order}>
-                  <input
-                    type="radio"
-                    name={`sort-order-${location}`}
-                    value={order}
-                    checked={sortOrder === order}
-                    onChange={() => setSortOrder(order)}
-                  />
-                  {rotulosDirecao[sortField][index]}
-                </label>
-              ))}
-            </fieldset>
-          </div>
-        )}
+        <div
+          id={menuId}
+          className={`patient-sort-menu ${isOpen ? 'is-open' : ''}`}
+          role="dialog"
+          aria-label="Opções de ordenação"
+          aria-hidden={!isOpen}
+          inert={!isOpen}
+        >
+          <fieldset>
+            <legend>Ordenar por</legend>
+            {criteriosOrdenacao.map(({ value, label }) => (
+              <label className="patient-sort-option" key={value}>
+                <input
+                  type="radio"
+                  name={`sort-field-${location}`}
+                  value={value}
+                  checked={sortField === value}
+                  onChange={() => setSortField(value)}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset>
+            <legend>Direção</legend>
+            {['asc', 'desc'].map((order, index) => (
+              <label className="patient-sort-option" key={order}>
+                <input
+                  type="radio"
+                  name={`sort-order-${location}`}
+                  value={order}
+                  checked={sortOrder === order}
+                  onChange={() => setSortOrder(order)}
+                />
+                {rotulosDirecao[sortField][index]}
+              </label>
+            ))}
+          </fieldset>
+        </div>
       </div>
     );
   };
