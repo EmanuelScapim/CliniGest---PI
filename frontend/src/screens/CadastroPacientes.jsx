@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import styles from './css/CadastroPacientes.module.css';
 import './css/General.css';
 import Input from '../components/inputs/Input';
 import MiniButtonType1 from '../components/buttons/MiniButtonType1';
 import MiniButtonType2 from '../components/buttons/MiniButtonType2';
+import AvatarPlaceholder from '../components/AvatarPlaceholder';
 import { salvarPaciente } from '../data/pacientes';
 import { BiPlus, BiSave, BiX } from 'react-icons/bi';
 
@@ -23,6 +24,14 @@ export default function CadastroPaciente() {
   const [selectedPhotoName, setSelectedPhotoName] = useState(
     pacienteEmEdicao?.foto ? 'Foto atual' : ''
   );
+  const [photoPreview, setPhotoPreview] = useState(pacienteEmEdicao?.foto || '');
+  const photoPreviewUrlRef = useRef('');
+
+  useEffect(() => () => {
+    if (photoPreviewUrlRef.current) {
+      URL.revokeObjectURL(photoPreviewUrlRef.current);
+    }
+  }, []);
 
   const enderecoSalvoParts = pacienteEmEdicao?.endereco
     ? pacienteEmEdicao.endereco.split(' - ')
@@ -66,8 +75,42 @@ export default function CadastroPaciente() {
     ? pacienteEmEdicao.complemento
     : ruaComplementoSalvos.join(' - ');
 
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (photoPreviewUrlRef.current) {
+      URL.revokeObjectURL(photoPreviewUrlRef.current);
+      photoPreviewUrlRef.current = '';
+    }
+
+    if (!file) {
+      setSelectedPhotoName(pacienteEmEdicao?.foto ? 'Foto atual' : '');
+      setPhotoPreview(pacienteEmEdicao?.foto || '');
+      setValidationMessage('');
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      event.target.value = '';
+      setSelectedPhotoName(pacienteEmEdicao?.foto ? 'Foto atual' : '');
+      setPhotoPreview(pacienteEmEdicao?.foto || '');
+      setValidationMessage('Selecione um arquivo de imagem válido.');
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    photoPreviewUrlRef.current = previewUrl;
+    setSelectedPhotoName(file.name);
+    setPhotoPreview(previewUrl);
+    setValidationMessage('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (validationMessage) {
+      return;
+    }
+
     const form = e.currentTarget;
     const invalidFields = Array.from(form.elements).filter((field) => {
       if (!field.required) return false;
@@ -161,8 +204,10 @@ export default function CadastroPaciente() {
     navigate('/inicio');
   };
 
-  const handleFormChange = () => {
-    setValidationMessage('');
+  const handleFormChange = (event) => {
+    if (event.target.name !== 'foto') {
+      setValidationMessage('');
+    }
   };
 
   return (
@@ -212,20 +257,30 @@ export default function CadastroPaciente() {
             <div className={styles.block1}>
               <div className={styles.fotoPerfil}>
                 <figure>
-                  {pacienteEmEdicao?.foto && (
-                    <img src={pacienteEmEdicao.foto} alt={`Foto de ${pacienteEmEdicao.nome}`} />
+                  {photoPreview ? (
+                    <img
+                      src={photoPreview}
+                      alt={pacienteEmEdicao?.nome
+                        ? `Foto de ${pacienteEmEdicao.nome}`
+                        : 'Prévia da foto selecionada'}
+                    />
+                  ) : (
+                    <AvatarPlaceholder
+                      width="100%"
+                      height="100%"
+                      label="Foto do paciente não selecionada"
+                    />
                   )}
                 </figure>
                 <Input
                   type="file"
                   id="add-photo"
                   name="foto"
+                  accept="image/*"
                   required={false}
                   aria-label="Foto do paciente"
                   inputRef={photoInputRef}
-                  onChange={(event) => {
-                    setSelectedPhotoName(event.target.files?.[0]?.name || '');
-                  }}
+                  onChange={handlePhotoChange}
                   wrapperClassName={styles.inputField}
                 />
                 <MiniButtonType2
