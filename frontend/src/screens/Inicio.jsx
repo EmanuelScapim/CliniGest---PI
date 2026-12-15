@@ -8,7 +8,11 @@ import MiniBtnType1 from '../components/buttons/MiniButtonType1';
 import MiniBtnType2 from '../components/buttons/MiniButtonType2';
 import Searchbar from '../components/inputs/Searchbar';
 import PatientCards from '../components/PatientCards';
-import { getPacientes } from '../data/pacientes';
+import {
+  excluirPacientes,
+  getPacientes,
+  getPacientesDemonstracaoExcluidos,
+} from '../data/pacientes';
 import pacientesDemonstracao from '../data/pacientesDemonstracao.js';
 
 const normalizeSearchText = (value) => String(value || '')
@@ -81,19 +85,26 @@ export default function Inicio() {
   const [sortField, setSortField] = useState('nome');
   const [sortOrder, setSortOrder] = useState('asc');
   const [sortMenuLocation, setSortMenuLocation] = useState(null);
+  const [selectedPatientIds, setSelectedPatientIds] = useState(() => new Set());
+  const [deleteError, setDeleteError] = useState('');
   const sortMenuRef = useRef(null);
   const filterMenuRef = useRef(null);
-  const [patientState] = useState(() => {
+  const [patientState, setPatientState] = useState(() => {
     try {
-      return { pacientes: getPacientes(), loadError: '' };
+      return {
+        pacientes: getPacientes(),
+        pacientesDemonstracaoExcluidos: getPacientesDemonstracaoExcluidos(),
+        loadError: '',
+      };
     } catch (error) {
       return {
         pacientes: [],
+        pacientesDemonstracaoExcluidos: [],
         loadError: `Não foi possível carregar os pacientes: ${error.message}`,
       };
     }
   });
-  const { pacientes, loadError } = patientState;
+  const { pacientes, pacientesDemonstracaoExcluidos, loadError } = patientState;
   useEffect(() => {
     if (!sortMenuLocation) {
       return undefined;
@@ -123,11 +134,62 @@ export default function Inicio() {
     return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
   }, [isFilterPanelOpen]);
 
+  const pacientesDemoExcluidos = new Set(pacientesDemonstracaoExcluidos);
   const pacientesExibidos = [
     ...new Map(
-      [...pacientesDemonstracao, ...pacientes].map((paciente) => [paciente.id, paciente])
+      [
+        ...pacientesDemonstracao.filter(
+          (paciente) => !pacientesDemoExcluidos.has(paciente.id)
+        ),
+        ...pacientes,
+      ].map((paciente) => [paciente.id, paciente])
     ).values(),
   ];
+  const handlePatientSelectionChange = (patientId, isSelected) => {
+    setSelectedPatientIds((currentIds) => {
+      const updatedIds = new Set(currentIds);
+      if (isSelected) {
+        updatedIds.add(patientId);
+      } else {
+        updatedIds.delete(patientId);
+      }
+      return updatedIds;
+    });
+  };
+  const handleDeleteSelected = () => {
+    const idsToDelete = [...selectedPatientIds];
+    if (!idsToDelete.length) {
+      return;
+    }
+
+    const selectedNames = pacientesExibidos
+      .filter((paciente) => selectedPatientIds.has(paciente.id))
+      .map((paciente) => paciente.nome);
+    const namesPreview = selectedNames.slice(0, 3).join(', ');
+    const remainingCount = idsToDelete.length - selectedNames.length;
+    const moreNames = selectedNames.length > 3
+      ? ` e mais ${selectedNames.length - 3}`
+      : '';
+    const message = `Excluir ${idsToDelete.length} paciente(s) selecionado(s)?${
+      namesPreview ? `\n\n${namesPreview}${moreNames}` : ''
+    }${remainingCount > 0 ? `\n+ ${remainingCount} paciente(s)` : ''}`;
+
+    if (!window.confirm(message)) {
+      return;
+    }
+
+    try {
+      const updatedPatientData = excluirPacientes(idsToDelete);
+      setPatientState((currentState) => ({
+        ...currentState,
+        ...updatedPatientData,
+      }));
+      setSelectedPatientIds(new Set());
+      setDeleteError('');
+    } catch (error) {
+      setDeleteError(`Não foi possível excluir os pacientes: ${error.message}`);
+    }
+  };
   const termoNormalizado = normalizeSearchText(searchTerm.trim());
   const campoDeBuscaSelecionado = camposDeBusca.find(
     ({ value }) => value === searchField
@@ -190,8 +252,17 @@ export default function Inicio() {
       <MiniBtnType1 type="button" className="mobile-sidebar-button" onClick={() => navigate('/cadastro-pacientes')}>
         <BiUserPlus className="icon" />Novo
       </MiniBtnType1>
-      <MiniBtnType2 type="button" className="mobile-sidebar-button">
-        <BiTrash className="icon" />Excluir
+      <MiniBtnType2
+        type="button"
+        className="mobile-sidebar-button"
+        disabled={selectedPatientIds.size === 0}
+        aria-label={selectedPatientIds.size
+          ? `Excluir ${selectedPatientIds.size} pacientes selecionados`
+          : 'Selecione pacientes para excluir'}
+        onClick={handleDeleteSelected}
+      >
+        <BiTrash className="icon" />
+        Excluir{selectedPatientIds.size ? ` (${selectedPatientIds.size})` : ''}
       </MiniBtnType2>
     </>
   );
@@ -409,6 +480,9 @@ export default function Inicio() {
         </div>
 
         <div id="lista-pacientes" className="patient-list">
+          {deleteError && (
+            <p className="patient-list-message" role="alert">{deleteError}</p>
+          )}
           {loadError ? (
             <p className="patient-list-message" role="alert">{loadError}</p>
           ) : (
@@ -416,6 +490,8 @@ export default function Inicio() {
               {pacientesOrdenados.length ? (
                 <PatientCards
                   patients={pacientesOrdenados}
+                  selectedPatientIds={selectedPatientIds}
+                  onSelectionChange={handlePatientSelectionChange}
                   onEdit={(selectedPatient) => navigate('/cadastro-pacientes', {
                     state: { paciente: selectedPatient },
                   })}

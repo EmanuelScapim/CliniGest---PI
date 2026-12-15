@@ -4,7 +4,12 @@ import MiniButtonType2 from './buttons/MiniButtonType2';
 import AvatarPlaceholder from './AvatarPlaceholder';
 import styles from './PatientCard.module.css';
 
-export default function PatientCard({ patient, onEdit }) {
+export default function PatientCard({
+  patient,
+  onEdit,
+  selected = false,
+  onSelectionChange,
+}) {
   const birthdate = patient.nascimento
     ? patient.nascimento.split('-').reverse().join('/')
     : '—';
@@ -15,6 +20,9 @@ export default function PatientCard({ patient, onEdit }) {
         name="paciente"
         id={`paciente-${patient.id}`}
         className={styles.checkbox}
+        checked={selected}
+        aria-label={`Selecionar ${patient.nome}`}
+        onChange={(event) => onSelectionChange(patient.id, event.target.checked)}
       />
       <span className={styles.code}>{patient.id}</span>
       <div className={styles.avatar}>

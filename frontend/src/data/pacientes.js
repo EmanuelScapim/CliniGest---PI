@@ -2,8 +2,24 @@ import pacientesDemonstracao from './pacientesDemonstracao.js';
 
 const STORAGE_KEY = 'clinigest.pacientes';
 const ID_VERSION_KEY = 'clinigest.pacientes.idVersion';
+const EXCLUDED_DEMO_PATIENTS_KEY = 'clinigest.pacientes.demoExcluidos';
 const DEMO_PATIENT_COUNT = pacientesDemonstracao.length;
 const ID_VERSION = String(DEMO_PATIENT_COUNT);
+
+export function getPacientesDemonstracaoExcluidos() {
+  const savedIds = window.localStorage.getItem(EXCLUDED_DEMO_PATIENTS_KEY);
+  if (!savedIds) {
+    return [];
+  }
+
+  const ids = JSON.parse(savedIds);
+  if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) {
+    throw new Error('Os dados dos pacientes de demonstração excluídos são inválidos.');
+  }
+
+  const demoPatientIds = new Set(pacientesDemonstracao.map(({ id }) => id));
+  return [...new Set(ids.filter((id) => demoPatientIds.has(id)))];
+}
 
 export function getPacientes() {
   const savedPacientes = window.localStorage.getItem(STORAGE_KEY);
@@ -27,6 +43,36 @@ export function getPacientes() {
   }
 
   return pacientes;
+}
+
+export function excluirPacientes(idsParaExcluir) {
+  if (!Array.isArray(idsParaExcluir) || !idsParaExcluir.every((id) => typeof id === 'string')) {
+    throw new Error('A lista de IDs de pacientes para excluir é inválida.');
+  }
+
+  const idsExclusao = new Set(idsParaExcluir);
+  const pacientesAtualizados = getPacientes().filter(
+    (paciente) => !idsExclusao.has(paciente.id)
+  );
+  const pacientesDemoExcluidos = new Set(getPacientesDemonstracaoExcluidos());
+  const idsDemo = new Set(pacientesDemonstracao.map(({ id }) => id));
+
+  idsExclusao.forEach((id) => {
+    if (idsDemo.has(id)) {
+      pacientesDemoExcluidos.add(id);
+    }
+  });
+
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pacientesAtualizados));
+  window.localStorage.setItem(
+    EXCLUDED_DEMO_PATIENTS_KEY,
+    JSON.stringify([...pacientesDemoExcluidos])
+  );
+
+  return {
+    pacientes: pacientesAtualizados,
+    pacientesDemonstracaoExcluidos: [...pacientesDemoExcluidos],
+  };
 }
 
 export function salvarPaciente(dadosPaciente, idPaciente) {

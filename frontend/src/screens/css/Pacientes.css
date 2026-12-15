@@ -114,6 +114,12 @@ a{
   padding-left: 1rem;
 }
 
+#desktop-actions .mobile-sidebar-button:disabled,
+#mobile-action-menu .mobile-sidebar-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 /* BOTOES DO HEADER DE TÍTULO - BOTAO ADICIONAR NOVO */
 .new-action-button {
   background-color: transparent;
