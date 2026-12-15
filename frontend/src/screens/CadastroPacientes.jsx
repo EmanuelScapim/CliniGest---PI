@@ -7,7 +7,8 @@ import MiniButtonType1 from '../components/buttons/MiniButtonType1';
 import MiniButtonType2 from '../components/buttons/MiniButtonType2';
 import AvatarPlaceholder from '../components/AvatarPlaceholder';
 import { salvarPaciente } from '../data/pacientes';
-import { BiPlus, BiSave, BiX } from 'react-icons/bi';
+import { dentistasDisponiveis } from '../data/pacientesDemonstracao.js';
+import { BiChevronDown, BiPlus, BiSave, BiX } from 'react-icons/bi';
 
 // import saveIcon from '../img/Save.svg';
 // import vectorIcon from '../img/Vector.svg';
@@ -20,6 +21,11 @@ export default function CadastroPaciente() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const pacienteEmEdicao = state?.paciente;
+  const dentistaAtual = pacienteEmEdicao?.dentista || '';
+  const opcoesDentistas = [...new Set([
+    ...dentistasDisponiveis,
+    ...(dentistaAtual ? [dentistaAtual] : []),
+  ])];
   const [validationMessage, setValidationMessage] = useState('');
   const [selectedPhotoName, setSelectedPhotoName] = useState(
     pacienteEmEdicao?.foto ? 'Foto atual' : ''
@@ -175,6 +181,7 @@ export default function CadastroPaciente() {
         cpf: valor('cpf'),
         telefone: valor('telefone'),
         email: valor('email'),
+        dentista: valor('dentista'),
         endereco,
         cep: valor('cep'),
         logradouro: valor('logradouro'),
@@ -362,6 +369,29 @@ export default function CadastroPaciente() {
                   wrapperClassName={styles.inputField}
                   labelStyle={{ margin: 0 }}
                 />
+              </div>
+              <div className={styles.selectField}>
+                <label htmlFor="dentista">Dentista responsável:</label>
+                <div className={styles.selectWrapper}>
+                  <Input
+                    as="select"
+                    id="dentista"
+                    name="dentista"
+                    defaultValue={dentistaAtual}
+                    className={styles.selectInput}
+                    wrapperClassName={styles.inputField}
+                    required={false}
+                  >
+                    <option value="">Nenhum dentista selecionado</option>
+                    {opcoesDentistas.map((dentista) => (
+                      <option key={dentista} value={dentista}>{dentista}</option>
+                    ))}
+                  </Input>
+                  <BiChevronDown
+                    className={styles.selectIcon}
+                    aria-hidden="true"
+                  />
+                </div>
               </div>
             </div>
           </div>

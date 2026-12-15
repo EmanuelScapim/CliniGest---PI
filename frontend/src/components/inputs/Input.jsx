@@ -1,4 +1,5 @@
 export default function Input({
+    as = 'input',
     type,
     id,
     name,
@@ -10,6 +11,7 @@ export default function Input({
     labelStyle,
     inputRef,
     required = true,
+    children,
     ...inputProps
 }) {
     const styles = {
@@ -27,16 +29,29 @@ export default function Input({
                     {label}
                 </label>
             )}
-            <input
-                type={type}
-                id={id}
-                name={name}
-                placeholder={placeholder}
-                required={required}
-                className={className}
-                ref={inputRef}
-                {...inputProps}
-            />
+            {as === 'select' ? (
+                <select
+                    id={id}
+                    name={name}
+                    required={required}
+                    className={className}
+                    ref={inputRef}
+                    {...inputProps}
+                >
+                    {children}
+                </select>
+            ) : (
+                <input
+                    type={type}
+                    id={id}
+                    name={name}
+                    placeholder={placeholder}
+                    required={required}
+                    className={className}
+                    ref={inputRef}
+                    {...inputProps}
+                />
+            )}
         </div>
     )
 }

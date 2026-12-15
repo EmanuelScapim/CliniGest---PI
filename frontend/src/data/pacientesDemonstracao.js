@@ -129,7 +129,7 @@ const registrosAdicionais = [
   ['Rita de Cássia Ramos', 'Alameda das Orquídeas, 803 - Jardim Atlântico - Goiânia - GO - 74343-120'],
 ];
 
-const dentistas = [
+export const dentistasDisponiveis = [
   'Dra. Camila Torres',
   'Dr. Paulo Mendes',
   'Dra. Renata Alves',
@@ -150,7 +150,7 @@ const pacientesNovos = registrosAdicionais.map(([nome, endereco], index) => ({
     ((index * 11 + 6) % 28) + 1
   ),
   endereco,
-  dentista: dentistas[(index * 3 + 2) % dentistas.length],
+  dentista: dentistasDisponiveis[(index * 3 + 2) % dentistasDisponiveis.length],
   foto: '',
 }));
 
