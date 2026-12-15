@@ -69,21 +69,73 @@ const normalizeSearchText = (value) => String(value || '')
   .replace(/[\u0300-\u036f]/g, '')
   .toLocaleLowerCase('pt-BR');
 
+const camposDeBusca = [
+  { value: 'nome', label: 'Nome' },
+  { value: 'dentista', label: 'Dentista' },
+  { value: 'data', label: 'Data de nascimento' },
+  { value: 'endereco', label: 'Endereço' },
+  { value: 'id', label: 'ID' },
+];
+
+const getValorPesquisavel = (paciente, campo) => {
+  switch (campo) {
+    case 'dentista':
+      return paciente.dentista || 'Nenhum';
+    case 'data':
+      return [
+        paciente.nascimento,
+        paciente.nascimento?.split('-').reverse().join('/'),
+      ].join(' ');
+    case 'endereco':
+      return [
+        paciente.endereco,
+        paciente.logradouro,
+        paciente.numero,
+        paciente.complemento,
+        paciente.bairro,
+        paciente.cidade,
+        paciente.estado,
+        paciente.cep,
+      ].join(' ');
+    case 'id':
+      return paciente.id;
+    default:
+      return paciente.nome;
+  }
+};
+
+const getValorUniversal = (paciente) => [
+  paciente.id,
+  paciente.nome,
+  paciente.dentista || 'Nenhum',
+  paciente.nascimento,
+  paciente.nascimento?.split('-').reverse().join('/'),
+  paciente.createdAt,
+  paciente.createdAt?.split('T')[0].split('-').reverse().join('/'),
+  paciente.endereco,
+  paciente.logradouro,
+  paciente.numero,
+  paciente.complemento,
+  paciente.bairro,
+  paciente.cidade,
+  paciente.estado,
+  paciente.cep,
+  paciente.cpf,
+  paciente.telefone,
+  paciente.email,
+].join(' ');
+
 export default function Inicio() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [searchField, setSearchField] = useState('nome');
+  const [hasSelectedSearchField, setHasSelectedSearchField] = useState(false);
   const [sortField, setSortField] = useState('nome');
   const [sortOrder, setSortOrder] = useState('asc');
   const [sortMenuLocation, setSortMenuLocation] = useState(null);
   const sortMenuRef = useRef(null);
-  const [filters, setFilters] = useState({
-    name: '',
-    dentist: '',
-    location: '',
-    birthDateFrom: '',
-    birthDateTo: '',
-  });
+  const filterMenuRef = useRef(null);
   const [patientState] = useState(() => {
     try {
       return { pacientes: getPacientes(), loadError: '' };
@@ -109,6 +161,20 @@ export default function Inicio() {
     document.addEventListener('pointerdown', closeOnOutsideClick);
     return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
   }, [sortMenuLocation]);
+  useEffect(() => {
+    if (!isFilterPanelOpen) {
+      return undefined;
+    }
+
+    const closeOnOutsideClick = (event) => {
+      if (!filterMenuRef.current?.contains(event.target)) {
+        setIsFilterPanelOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    return () => document.removeEventListener('pointerdown', closeOnOutsideClick);
+  }, [isFilterPanelOpen]);
 
   const pacientesExibidos = [
     ...new Map(
@@ -116,38 +182,16 @@ export default function Inicio() {
     ).values(),
   ];
   const termoNormalizado = normalizeSearchText(searchTerm.trim());
-  const dentists = [...new Set(
-    pacientesExibidos.map((paciente) => paciente.dentista || 'Nenhum')
-  )];
+  const campoDeBuscaSelecionado = camposDeBusca.find(
+    ({ value }) => value === searchField
+  );
   const pacientesFiltrados = pacientesExibidos.filter((paciente) => {
-    const camposPesquisaveis = [
-      paciente.id,
-      paciente.nome,
-      paciente.nascimento,
-      paciente.nascimento?.split('-').reverse().join('/'),
-      paciente.cpf,
-      paciente.telefone,
-      paciente.email,
-      paciente.endereco,
-      paciente.dentista || 'Nenhum',
-    ];
+    const valorPesquisavel = searchField
+      ? getValorPesquisavel(paciente, searchField)
+      : getValorUniversal(paciente);
 
-    const dataNascimento = paciente.nascimento || '';
-    const localidade = normalizeSearchText([
-      paciente.cidade,
-      paciente.estado,
-      paciente.endereco,
-    ].join(' '));
-    const dentista = normalizeSearchText(paciente.dentista || 'Nenhum');
-
-    return camposPesquisaveis.some((campo) =>
-      normalizeSearchText(campo).includes(termoNormalizado)
-    )
-      && normalizeSearchText(paciente.nome).includes(normalizeSearchText(filters.name.trim()))
-      && (!filters.dentist || dentista === normalizeSearchText(filters.dentist))
-      && localidade.includes(normalizeSearchText(filters.location.trim()))
-      && (!filters.birthDateFrom || dataNascimento >= filters.birthDateFrom)
-      && (!filters.birthDateTo || dataNascimento <= filters.birthDateTo);
+    return normalizeSearchText(valorPesquisavel)
+      .includes(termoNormalizado);
   });
   const pacientesOrdenados = [...pacientesFiltrados].sort((pacienteA, pacienteB) => {
     let comparacao;
@@ -192,20 +236,6 @@ export default function Inicio() {
     id: ['Menor para o maior', 'Maior para o menor'],
     nascimento: ['Mais antigo para mais recente', 'Mais recente para mais antigo'],
     criacao: ['Mais antiga para mais recente', 'Mais recente para mais antiga'],
-  };
-
-  const updateFilter = (name, value) => {
-    setFilters((currentFilters) => ({ ...currentFilters, [name]: value }));
-  };
-
-  const clearFilters = () => {
-    setFilters({
-      name: '',
-      dentist: '',
-      location: '',
-      birthDateFrom: '',
-      birthDateTo: '',
-    });
   };
 
   const mobileActionButtons = (
@@ -296,80 +326,86 @@ export default function Inicio() {
           </a>
 
           <div className="action-buttons" id="pac-action-buttons">
-            <div id="searchbar-group">
+            <div
+              id="searchbar-group"
+              ref={isFilterPanelOpen ? filterMenuRef : null}
+            >
               <Searchbar
                 id="searchbar"
                 className="searchbar"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder={campoDeBuscaSelecionado
+                  ? `Buscar por ${campoDeBuscaSelecionado.label.toLocaleLowerCase('pt-BR')}...`
+                  : 'Buscar pacientes...'}
+                ariaLabel={campoDeBuscaSelecionado
+                  ? `Buscar pacientes por ${campoDeBuscaSelecionado.label.toLocaleLowerCase('pt-BR')}`
+                  : 'Buscar pacientes em todos os campos'}
               />
               <MiniBtnType2
                 type="button"
-                className="mobile-action-button"
-                aria-label={isFilterPanelOpen ? 'Fechar filtros' : 'Abrir filtros'}
+                className={`mobile-action-button ${hasSelectedSearchField ? 'filter-selected' : ''}`}
+                aria-label={isFilterPanelOpen
+                  ? 'Fechar filtros'
+                  : campoDeBuscaSelecionado
+                    ? `Filtrar por ${campoDeBuscaSelecionado.label}`
+                    : 'Busca universal ativa; abrir filtros'}
                 aria-expanded={isFilterPanelOpen}
+                aria-pressed={hasSelectedSearchField}
                 aria-controls="patient-filter-panel"
                 onClick={() => setIsFilterPanelOpen((isOpen) => !isOpen)}
               >
                 <BiFilter className="icon" />
               </MiniBtnType2>
-              {isFilterPanelOpen && (
-                <div id="patient-filter-panel" className="patient-filter-panel">
-                  <label>
-                    Nome
+              <div
+                id="patient-filter-panel"
+                className={`patient-filter-menu ${isFilterPanelOpen ? 'is-open' : ''}`}
+                role="group"
+                aria-label="Filtrar pacientes por"
+                aria-hidden={!isFilterPanelOpen}
+                inert={!isFilterPanelOpen}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    setIsFilterPanelOpen(false);
+                  }
+                }}
+              >
+                <button
+                  type="button"
+                  className="patient-filter-close"
+                  aria-label="Fechar menu de filtros"
+                  onClick={() => setIsFilterPanelOpen(false)}
+                >
+                  <BiX className="icon" aria-hidden="true" />
+                </button>
+                {camposDeBusca.map(({ value, label }) => (
+                  <label className="patient-filter-option" key={value}>
                     <input
-                      type="text"
-                      value={filters.name}
-                      onChange={(event) => updateFilter('name', event.target.value)}
+                      type="radio"
+                      name="patient-search-field"
+                      value={value}
+                      checked={searchField === value}
+                      onChange={() => {
+                        setSearchField(value);
+                        setHasSelectedSearchField(true);
+                        setIsFilterPanelOpen(false);
+                      }}
                     />
+                    {label}
                   </label>
-                  <label>
-                    Dentista
-                    <select
-                      value={filters.dentist}
-                      onChange={(event) => updateFilter('dentist', event.target.value)}
-                    >
-                      <option value="">Todos</option>
-                      {dentists.map((dentist) => (
-                        <option key={dentist} value={dentist}>{dentist}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Cidade ou estado
-                    <input
-                      type="text"
-                      value={filters.location}
-                      onChange={(event) => updateFilter('location', event.target.value)}
-                    />
-                  </label>
-                  <div className="patient-filter-date-range">
-                    <label>
-                      Nascimento a partir de
-                      <input
-                        type="date"
-                        value={filters.birthDateFrom}
-                        onChange={(event) => updateFilter('birthDateFrom', event.target.value)}
-                      />
-                    </label>
-                    <label>
-                      Até
-                      <input
-                        type="date"
-                        value={filters.birthDateTo}
-                        onChange={(event) => updateFilter('birthDateTo', event.target.value)}
-                      />
-                    </label>
-                  </div>
-                  <MiniBtnType2
-                    type="button"
-                    className="patient-filter-clear"
-                    onClick={clearFilters}
-                  >
-                    Limpar filtros
-                  </MiniBtnType2>
-                </div>
-              )}
+                ))}
+                <MiniBtnType2
+                  type="button"
+                  className="patient-filter-clear"
+                  onClick={() => {
+                    setSearchField(null);
+                    setHasSelectedSearchField(false);
+                    setIsFilterPanelOpen(false);
+                  }}
+                >
+                  Limpar filtros
+                </MiniBtnType2>
+              </div>
             </div>
 
             <div id="desktop-actions">
