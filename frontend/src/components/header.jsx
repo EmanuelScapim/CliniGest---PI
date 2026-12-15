@@ -1,7 +1,7 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import css from '../components/css/Header.module.css';
-import { BiMenu, BiBell, BiSolidUserCircle, BiChevronDown } from "react-icons/bi";
+import AvatarPlaceholder from './AvatarPlaceholder';
+import { BiMenu, BiBell, BiChevronDown } from "react-icons/bi";
 
 // Importação das imagens para o Vite/React
 // import menuHamburguerIcon from '../img/menuhamburguer.svg';
@@ -41,7 +41,12 @@ export default function Header({ toggleSidebar }) {
 
                     {/* BOTÃO DE USUÁRIO */}
                     <Link to="/" id="botaoUsuario" className={css.botaoUsuario}>
-                        <BiSolidUserCircle className={css.imgUsuario}></BiSolidUserCircle>
+                        <AvatarPlaceholder
+                            className={css.imgUsuario}
+                            label="Foto de perfil"
+                            backgroundColor="#FFFFFF"
+                            foregroundColor="#797979"
+                        />
                         <div className="label">
                             <p>MAYAN.SILVEIRA</p>
                             <small>Admin</small>

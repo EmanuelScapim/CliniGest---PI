@@ -80,7 +80,9 @@
   }
 }
 .imgUsuario {
-  font-size: 2rem;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
 }
 .botaoUsuarioSeta {
   font-size: 2rem;
@@ -130,7 +132,8 @@
     }
   }
   .imgUsuario{
-    min-width: 1.5rem;
+    width: 1.8rem;
+    height: 1.8rem;
   }
 }
 
