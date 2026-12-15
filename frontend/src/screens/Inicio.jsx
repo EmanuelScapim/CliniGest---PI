@@ -427,8 +427,8 @@ export default function Inicio() {
             </div>
 
             <div id="desktop-actions">
-              {renderSortControl('desktop')}
               {mobileActionButtons}
+              {renderSortControl('desktop')}
             </div>
 
             <div id="mobile-menu-wrapper">
