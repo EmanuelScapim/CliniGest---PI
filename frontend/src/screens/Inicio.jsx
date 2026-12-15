@@ -7,62 +7,9 @@ import { LuChevronsDownUp } from "react-icons/lu";
 import MiniBtnType1 from '../components/buttons/MiniButtonType1';
 import MiniBtnType2 from '../components/buttons/MiniButtonType2';
 import Searchbar from '../components/inputs/Searchbar';
-import PatientCard from '../components/PatientCard';
+import PatientCards from '../components/PatientCards';
 import { getPacientes } from '../data/pacientes';
-
-const pacientesDemonstracao = [
-  {
-    id: '0001',
-    nome: 'Ana Souza',
-    nascimento: '1992-03-14',
-    cpf: '12345678901',
-    telefone: '11987654321',
-    email: 'ana.souza@example.com',
-    endereco: 'Rua das Flores, 120 - Jardim América - São Paulo - SP - 01310-000',
-    logradouro: 'Rua das Flores',
-    numero: '120',
-    complemento: '',
-    bairro: 'Jardim América',
-    cidade: 'São Paulo',
-    estado: 'SP',
-    cep: '01310-000',
-    foto: '',
-  },
-  {
-    id: '0002',
-    nome: 'Bruno Lima',
-    nascimento: '1985-09-22',
-    cpf: '23456789012',
-    telefone: '11976543210',
-    email: 'bruno.lima@example.com',
-    endereco: 'Av. Central, 45 - Centro - Campinas - SP - 13010-000',
-    logradouro: 'Av. Central',
-    numero: '45',
-    complemento: '',
-    bairro: 'Centro',
-    cidade: 'Campinas',
-    estado: 'SP',
-    cep: '13010-000',
-    foto: '',
-  },
-  {
-    id: '0003',
-    nome: 'Carla Mendes',
-    nascimento: '2000-01-08',
-    cpf: '34567890123',
-    telefone: '81987654321',
-    email: 'carla.mendes@example.com',
-    endereco: 'Rua do Sol, 890 - Boa Vista - Recife - PE - 50050-000',
-    logradouro: 'Rua do Sol',
-    numero: '890',
-    complemento: '',
-    bairro: 'Boa Vista',
-    cidade: 'Recife',
-    estado: 'PE',
-    cep: '50050-000',
-    foto: '',
-  },
-];
+import pacientesDemonstracao from '../data/pacientesDemonstracao.js';
 
 const normalizeSearchText = (value) => String(value || '')
   .normalize('NFD')
@@ -466,15 +413,14 @@ export default function Inicio() {
             <p className="patient-list-message" role="alert">{loadError}</p>
           ) : (
             <>
-              {pacientesOrdenados.length ? pacientesOrdenados.map((paciente) => (
-                <PatientCard
-                  key={paciente.id}
-                  patient={paciente}
+              {pacientesOrdenados.length ? (
+                <PatientCards
+                  patients={pacientesOrdenados}
                   onEdit={(selectedPatient) => navigate('/cadastro-pacientes', {
                     state: { paciente: selectedPatient },
                   })}
                 />
-              )) : (
+              ) : (
                 <p className="patient-list-message">
                   Nenhum paciente corresponde à busca ou aos filtros selecionados.
                 </p>

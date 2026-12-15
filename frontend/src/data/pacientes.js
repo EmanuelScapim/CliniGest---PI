@@ -1,6 +1,9 @@
+import pacientesDemonstracao from './pacientesDemonstracao.js';
+
 const STORAGE_KEY = 'clinigest.pacientes';
 const ID_VERSION_KEY = 'clinigest.pacientes.idVersion';
-const DEMO_PATIENT_COUNT = 3;
+const DEMO_PATIENT_COUNT = pacientesDemonstracao.length;
+const ID_VERSION = String(DEMO_PATIENT_COUNT);
 
 export function getPacientes() {
   const savedPacientes = window.localStorage.getItem(STORAGE_KEY);
@@ -13,13 +16,13 @@ export function getPacientes() {
     throw new Error('Os dados salvos dos pacientes estão em um formato inválido.');
   }
 
-  if (window.localStorage.getItem(ID_VERSION_KEY) !== '2') {
+  if (window.localStorage.getItem(ID_VERSION_KEY) !== ID_VERSION) {
     const pacientesMigrados = pacientes.map((paciente, index) => ({
       ...paciente,
       id: String(DEMO_PATIENT_COUNT + index + 1).padStart(4, '0'),
     }));
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(pacientesMigrados));
-    window.localStorage.setItem(ID_VERSION_KEY, '2');
+    window.localStorage.setItem(ID_VERSION_KEY, ID_VERSION);
     return pacientesMigrados;
   }
 
