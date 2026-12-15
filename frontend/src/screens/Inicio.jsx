@@ -12,7 +12,7 @@ import { getPacientes } from '../data/pacientes';
 
 const pacientesDemonstracao = [
   {
-    id: 'D001',
+    id: '0001',
     nome: 'Ana Souza',
     nascimento: '1992-03-14',
     cpf: '12345678901',
@@ -29,7 +29,7 @@ const pacientesDemonstracao = [
     foto: '',
   },
   {
-    id: 'D002',
+    id: '0002',
     nome: 'Bruno Lima',
     nascimento: '1985-09-22',
     cpf: '23456789012',
@@ -46,7 +46,7 @@ const pacientesDemonstracao = [
     foto: '',
   },
   {
-    id: 'D003',
+    id: '0003',
     nome: 'Carla Mendes',
     nascimento: '2000-01-08',
     cpf: '34567890123',
@@ -319,9 +319,6 @@ export default function Inicio() {
             <p className="patient-list-message" role="alert">{loadError}</p>
           ) : (
             <>
-              <p className="patient-list-message">
-                Os três primeiros cards são exemplos fictícios para demonstração.
-              </p>
               {pacientesOrdenados.length ? pacientesOrdenados.map((paciente) => (
                 <PatientCard
                   key={paciente.id}
